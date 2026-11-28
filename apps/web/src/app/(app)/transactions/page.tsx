@@ -6,6 +6,7 @@ import {
   type TransactionDto,
 } from "@finflow/shared";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Pagination } from "@/components/pagination";
 import { TransactionFilters } from "@/components/transaction-filters";
 import { CategoryBadge, formatDay, SignedAmount } from "@/components/transaction-row";
@@ -45,9 +46,17 @@ export default async function TransactionsPage({ searchParams }: Props) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">Transactions</h1>
-        <p className="text-sm text-slate-500" aria-live="polite">
-          {result.total} {result.total === 1 ? "transaction" : "transactions"}
-        </p>
+        <div className="flex items-center gap-4">
+          <p className="text-sm text-slate-500" aria-live="polite">
+            {result.total} {result.total === 1 ? "transaction" : "transactions"}
+          </p>
+          <Link
+            href="/transactions/new"
+            className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500"
+          >
+            Add transaction
+          </Link>
+        </div>
       </div>
 
       {!parsed.success && (
@@ -85,7 +94,14 @@ export default async function TransactionsPage({ searchParams }: Props) {
                 <td className="px-4 py-3 whitespace-nowrap text-slate-500">
                   {formatDay(transaction.occurredOn)}
                 </td>
-                <td className="px-4 py-3 font-medium">{transaction.description}</td>
+                <td className="px-4 py-3 font-medium">
+                  <Link
+                    href={`/transactions/${transaction.id}/edit`}
+                    className="hover:text-emerald-700 hover:underline"
+                  >
+                    {transaction.description}
+                  </Link>
+                </td>
                 <td className="px-4 py-3">
                   <CategoryBadge category={transaction.category} />
                 </td>
