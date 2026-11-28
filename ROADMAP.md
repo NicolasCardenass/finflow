@@ -13,7 +13,7 @@
 - [x] Unit and end-to-end tests
 - [x] Web: scaffold and sign-in/sign-up pages
 - [x] Web: dashboard with charts
-- [ ] Web: transactions and budgets pages
+- [x] Web: transactions and budgets pages
 - [ ] Mobile (Expo): scaffold and sign-in
 - [ ] Mobile: transaction list and creation
 - [ ] CSV bank statement import

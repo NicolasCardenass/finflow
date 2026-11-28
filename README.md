@@ -215,9 +215,14 @@ compared with the previous month, a six-month income vs expenses chart, spending
 budget progress and the latest transactions. Its five API calls run in parallel on the server, so
 the page arrives fully rendered.
 
-| Sign-in                             | Dashboard                            |
-| ----------------------------------- | ------------------------------------ |
-| ![Sign-in page](docs/web-login.png) | ![Dashboard](docs/web-dashboard.png) |
+The **transactions** page filters, sorts and paginates through URL parameters, and transactions
+are created, edited and deleted with Server Actions. Amounts can be typed the Brazilian way
+(`1.234,56`). On the **budgets** page each expense category gets a monthly limit with live
+progress, and limits can be changed inline.
+
+| Sign-in                             | Dashboard                            | Budgets                          |
+| ----------------------------------- | ------------------------------------ | -------------------------------- |
+| ![Sign-in page](docs/web-login.png) | ![Dashboard](docs/web-dashboard.png) | ![Budgets](docs/web-budgets.png) |
 
 ## License
 
