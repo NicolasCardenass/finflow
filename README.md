@@ -245,7 +245,13 @@ pnpm --filter @finflow/mobile start             # scan the QR code with Expo Go
 For the web preview (`pnpm --filter @finflow/mobile web`), add `http://localhost:8081` to the API's
 `CORS_ORIGINS`.
 
-<img src="docs/mobile-sign-in.png" alt="Mobile sign-in screen" width="280" />
+The **transactions** screen shows the month's totals and an infinite list (20 per page) with
+pull-to-refresh.
+
+<p>
+  <img src="docs/mobile-sign-in.png" alt="Mobile sign-in screen" width="260" />
+  <img src="docs/mobile-transactions.png" alt="Mobile transactions screen" width="260" />
+</p>
 
 ## License
 
