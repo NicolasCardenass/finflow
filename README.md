@@ -224,6 +224,29 @@ progress, and limits can be changed inline.
 | ----------------------------------- | ------------------------------------ | -------------------------------- |
 | ![Sign-in page](docs/web-login.png) | ![Dashboard](docs/web-dashboard.png) | ![Budgets](docs/web-budgets.png) |
 
+## Mobile app
+
+`apps/mobile` is an Expo (React Native) app built with Expo Router. It reuses the zod schemas from
+`@finflow/shared`, so validation messages match the API and the web app.
+
+- **Session storage:** the refresh token is kept in the device's secure storage (Keychain on iOS,
+  Keystore on Android) and the access token only in memory.
+- **Automatic renewal:** on a `401` the API client refreshes the token pair once and retries.
+  Concurrent requests wait for the same refresh, because the API rotates refresh tokens and treats
+  reuse as theft.
+- **Protected routes:** `Stack.Protected` shows the sign-in screens to signed-out users and the app
+  to signed-in users. The splash screen stays up while the stored session is restored.
+
+```bash
+cp apps/mobile/.env.example apps/mobile/.env   # EXPO_PUBLIC_API_URL (use your LAN IP on a phone)
+pnpm --filter @finflow/mobile start             # scan the QR code with Expo Go
+```
+
+For the web preview (`pnpm --filter @finflow/mobile web`), add `http://localhost:8081` to the API's
+`CORS_ORIGINS`.
+
+<img src="docs/mobile-sign-in.png" alt="Mobile sign-in screen" width="280" />
+
 ## License
 
 [MIT](./LICENSE) © Nicolas Cardenas

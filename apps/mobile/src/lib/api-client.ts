@@ -119,7 +119,10 @@ export function createApiClient({
     return parse<T>(await send(path, init));
   }
 
-  return { request, publicRequest, refresh, setSession, clearSession };
+  /** The stored refresh token, used to revoke the session on sign-out. */
+  const currentRefreshToken = () => tokens.get();
+
+  return { request, publicRequest, refresh, setSession, clearSession, currentRefreshToken };
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;

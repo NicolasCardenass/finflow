@@ -14,7 +14,7 @@
 - [x] Web: scaffold and sign-in/sign-up pages
 - [x] Web: dashboard with charts
 - [x] Web: transactions and budgets pages
-- [ ] Mobile (Expo): scaffold and sign-in
+- [x] Mobile (Expo): scaffold and sign-in
 - [ ] Mobile: transaction list and creation
 - [ ] CSV bank statement import
 - [ ] docker-compose (API + PostgreSQL)

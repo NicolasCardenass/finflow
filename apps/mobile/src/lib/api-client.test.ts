@@ -59,7 +59,12 @@ describe("createApiClient", () => {
         ? json(200, { ok: true })
         : json(401, { message: "Expired" });
     });
-    await client.setSession({ accessToken: "stale", refreshToken: "r1", expiresIn: 900, tokenType: "Bearer" });
+    await client.setSession({
+      accessToken: "stale",
+      refreshToken: "r1",
+      expiresIn: 900,
+      tokenType: "Bearer",
+    });
 
     await expect(client.request("/auth/me")).resolves.toEqual({ ok: true });
     expect(meCalls).toBe(2);
@@ -76,7 +81,12 @@ describe("createApiClient", () => {
       }
       return auth(init) === "Bearer a2" ? json(200, {}) : json(401, {});
     });
-    await client.setSession({ accessToken: "stale", refreshToken: "r1", expiresIn: 900, tokenType: "Bearer" });
+    await client.setSession({
+      accessToken: "stale",
+      refreshToken: "r1",
+      expiresIn: 900,
+      tokenType: "Bearer",
+    });
 
     await Promise.all([client.request("/a"), client.request("/b"), client.request("/c")]);
     expect(refreshes).toBe(1);
@@ -88,7 +98,12 @@ describe("createApiClient", () => {
         ? json(401, { message: "Invalid" })
         : json(401, { message: "Unauthorized" }),
     );
-    await client.setSession({ accessToken: "stale", refreshToken: "r1", expiresIn: 900, tokenType: "Bearer" });
+    await client.setSession({
+      accessToken: "stale",
+      refreshToken: "r1",
+      expiresIn: 900,
+      tokenType: "Bearer",
+    });
 
     await expect(client.request("/auth/me")).rejects.toMatchObject({ status: 401 });
     expect(tokens.peek()).toBeNull();
@@ -113,7 +128,12 @@ describe("createApiClient", () => {
 
   it("returns undefined for 204 responses", async () => {
     const { client } = setup(() => json(204, null));
-    await client.setSession({ accessToken: "a1", refreshToken: "r1", expiresIn: 900, tokenType: "Bearer" });
+    await client.setSession({
+      accessToken: "a1",
+      refreshToken: "r1",
+      expiresIn: 900,
+      tokenType: "Bearer",
+    });
     await expect(client.request("/transactions/1", { method: "DELETE" })).resolves.toBeUndefined();
   });
 });
