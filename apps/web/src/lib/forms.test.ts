@@ -1,30 +1,6 @@
 import { z } from "zod";
 import { describe, expect, it } from "vitest";
-import { centsToInput, formFields, parseMoneyInput, zodFieldErrors } from "./forms";
-
-describe("parseMoneyInput", () => {
-  it.each([
-    ["12", 1200],
-    ["12.5", 1250],
-    ["12,50", 1250],
-    ["1.234,56", 123456],
-    ["R$ 1.234,56", 123456],
-    ["1234.56", 123456],
-  ])("parses %s", (text, cents) => {
-    expect(parseMoneyInput(text)).toBe(cents);
-  });
-
-  it.each(["", "abc", "12,345", "1,234.56"])("rejects %s", (text) => {
-    expect(parseMoneyInput(text)).toBeNull();
-  });
-});
-
-describe("centsToInput", () => {
-  it("formats cents with a decimal comma", () => {
-    expect(centsToInput(123456)).toBe("1234,56");
-    expect(centsToInput(5)).toBe("0,05");
-  });
-});
+import { formFields, zodFieldErrors } from "./forms";
 
 describe("zodFieldErrors", () => {
   it("keeps the first message per field and renames fields", () => {

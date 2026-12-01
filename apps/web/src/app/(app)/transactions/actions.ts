@@ -1,9 +1,9 @@
 "use server";
 
-import { createTransactionSchema, type TransactionDto } from "@finflow/shared";
+import { createTransactionSchema, parseMoneyInput, type TransactionDto } from "@finflow/shared";
 import { redirect } from "next/navigation";
 import { api, ApiError, type FieldErrors } from "@/lib/api";
-import { formFields, parseMoneyInput, zodFieldErrors } from "@/lib/forms";
+import { formFields, zodFieldErrors } from "@/lib/forms";
 
 export type TransactionFormState = {
   error?: string;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCents, toCents } from "./money.js";
+import { centsToInput, formatCents, parseMoneyInput, toCents } from "./money.js";
 
 describe("toCents", () => {
   it.each([
@@ -29,5 +29,29 @@ describe("formatCents", () => {
 
   it("supports other currencies and locales", () => {
     expect(formatCents(-500, "USD", "en-US")).toBe("-$5.00");
+  });
+});
+
+describe("parseMoneyInput", () => {
+  it.each([
+    ["12", 1200],
+    ["12.5", 1250],
+    ["12,50", 1250],
+    ["1.234,56", 123456],
+    ["R$ 1.234,56", 123456],
+    ["1234.56", 123456],
+  ])("parses %s", (text, cents) => {
+    expect(parseMoneyInput(text)).toBe(cents);
+  });
+
+  it.each(["", "abc", "12,345", "1,234.56"])("rejects %s", (text) => {
+    expect(parseMoneyInput(text)).toBeNull();
+  });
+});
+
+describe("centsToInput", () => {
+  it("formats cents with a decimal comma", () => {
+    expect(centsToInput(123456)).toBe("1234,56");
+    expect(centsToInput(5)).toBe("0,05");
   });
 });

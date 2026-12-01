@@ -30,11 +30,15 @@ export function useTransactions() {
       });
   }, []);
 
-  const load = (pageNumber: number, mode: "loading" | "refreshing" | "loadingMore") => {
-    if (inFlight.current) return;
-    setStatus(mode);
-    void fetchPage(pageNumber);
-  };
+  const load = useCallback(
+    (pageNumber: number, mode: "loading" | "refreshing" | "loadingMore") => {
+      if (inFlight.current) return;
+      setStatus(mode);
+      void fetchPage(pageNumber);
+    },
+    [fetchPage],
+  );
+  const refresh = useCallback(() => load(1, "refreshing"), [load]);
 
   // First page on mount; status starts as "loading" already.
   useEffect(() => {
@@ -45,7 +49,7 @@ export function useTransactions() {
     items,
     total: page?.total ?? 0,
     status,
-    refresh: () => load(1, "refreshing"),
+    refresh,
     retry: () => load(page ? page.page + 1 : 1, page ? "loadingMore" : "loading"),
     loadMore: () => {
       if (page && hasMore(page) && status === "idle") load(page.page + 1, "loadingMore");

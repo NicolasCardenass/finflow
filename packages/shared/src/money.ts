@@ -24,3 +24,21 @@ export function toCents(amount: string): number {
 export function formatCents(cents: number, currency = "BRL", locale = "pt-BR"): string {
   return new Intl.NumberFormat(locale, { style: "currency", currency }).format(cents / 100);
 }
+
+/**
+ * Parse money typed by a person into cents. Accepts "1234.5", "1234,50",
+ * "1.234,56" and "R$ 12" (Brazilian thousands separators and symbol).
+ * Returns null when the text is not a valid amount.
+ */
+export function parseMoneyInput(text: string): number | null {
+  let value = text.replace(/R\$|\s/g, "");
+  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(value)) value = value.replace(/\./g, "");
+  try {
+    return toCents(value);
+  } catch {
+    return null;
+  }
+}
+
+/** Cents as the text an amount input starts with: 123456 → "1234,56". */
+export const centsToInput = (cents: number) => (cents / 100).toFixed(2).replace(".", ",");

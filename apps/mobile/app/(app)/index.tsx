@@ -1,5 +1,5 @@
-import { Stack } from "expo-router";
-import { useState } from "react";
+import { router, Stack } from "expo-router";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -12,6 +12,7 @@ import {
 import { useAuth } from "@/auth/auth-context";
 import { Button } from "@/components/button";
 import { MonthSummary } from "@/transactions/month-summary";
+import { transactionEvents } from "@/transactions/events";
 import { TransactionItem } from "@/transactions/transaction-item";
 import { useTransactions } from "@/transactions/use-transactions";
 import { colors, spacing } from "@/theme";
@@ -22,14 +23,34 @@ export default function TransactionsScreen() {
   // Bumped on pull-to-refresh so the summary card reloads too.
   const [version, setVersion] = useState(0);
 
+  // Reload when a transaction is added elsewhere (e.g. the "new" modal).
+  useEffect(
+    () =>
+      transactionEvents.onChanged(() => {
+        setVersion((v) => v + 1);
+        refresh();
+      }),
+    [refresh],
+  );
+
   return (
     <>
       <Stack.Screen
         options={{
           title: "Transactions",
-          headerRight: () => (
+          headerLeft: () => (
             <Pressable onPress={signOut} accessibilityRole="button" hitSlop={8}>
               <Text style={styles.headerAction}>Sign out</Text>
+            </Pressable>
+          ),
+          headerRight: () => (
+            <Pressable
+              onPress={() => router.push("/new-transaction")}
+              accessibilityRole="button"
+              accessibilityLabel="Add transaction"
+              hitSlop={8}
+            >
+              <Text style={styles.headerAdd}>＋ Add</Text>
             </Pressable>
           ),
         }}
@@ -87,6 +108,7 @@ export default function TransactionsScreen() {
 const styles = StyleSheet.create({
   center: { flex: 1 },
   list: { paddingBottom: spacing.xl },
+  headerAdd: { color: colors.primaryDark, fontWeight: "700", fontSize: 16, paddingHorizontal: 8 },
   headerAction: {
     color: colors.primaryDark,
     fontWeight: "600",

@@ -1,4 +1,4 @@
-import { yearMonth, type BudgetDto, type CategoryDto } from "@finflow/shared";
+import { centsToInput, yearMonth, type BudgetDto, type CategoryDto } from "@finflow/shared";
 import type { Metadata } from "next";
 import { BudgetProgress } from "@/components/budget-progress";
 import { EditLimitForm, NewBudgetForm } from "@/components/budget-forms";
@@ -6,7 +6,6 @@ import { Card } from "@/components/card";
 import { DeleteButton } from "@/components/delete-button";
 import { MonthPicker } from "@/components/month-picker";
 import { api } from "@/lib/api";
-import { centsToInput } from "@/lib/forms";
 import { formatMonth, money, percent, toYearMonth } from "@/lib/format";
 import { createBudget, deleteBudget, updateBudget } from "./actions";
 

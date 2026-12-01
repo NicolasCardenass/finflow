@@ -246,11 +246,14 @@ For the web preview (`pnpm --filter @finflow/mobile web`), add `http://localhost
 `CORS_ORIGINS`.
 
 The **transactions** screen shows the month's totals and an infinite list (20 per page) with
-pull-to-refresh.
+pull-to-refresh. **＋ Add** opens a form where the amount and date are typed the Brazilian way
+(`1.250,00`, `01/12/2026`). Its category chips follow the selected type, and the list refreshes when
+the form is saved.
 
 <p>
   <img src="docs/mobile-sign-in.png" alt="Mobile sign-in screen" width="260" />
   <img src="docs/mobile-transactions.png" alt="Mobile transactions screen" width="260" />
+  <img src="docs/mobile-new-transaction.png" alt="Mobile new transaction form" width="260" />
 </p>
 
 ## License
