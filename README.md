@@ -67,7 +67,7 @@ TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres pnpm --filter @fin
 - **End-to-end tests** (`pnpm --filter @finflow/api test:e2e`): the real NestJS app over HTTP
   against a throwaway PostgreSQL database per test file, covering auth flows, business rules,
   reports and isolation between users.
-- **Coverage** (`pnpm --filter @finflow/api test:coverage`): v8 coverage of the end-to-end suite,
+- **Coverage** (`pnpm --filter @finflow/api test:coverage`): v8 coverage of the unit and end-to-end suites together,
   enforced at 90% of statements, functions and lines and 80% of branches.
 
 ### API documentation
