@@ -8,6 +8,7 @@ const NAVIGATION = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/transactions", label: "Transactions" },
   { href: "/budgets", label: "Budgets" },
+  { href: "/import", label: "Import" },
 ];
 
 export default async function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {

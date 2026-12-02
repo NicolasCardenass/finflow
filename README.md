@@ -235,11 +235,15 @@ the page arrives fully rendered.
 The **transactions** page filters, sorts and paginates through URL parameters, and transactions
 are created, edited and deleted with Server Actions. Amounts can be typed the Brazilian way
 (`1.234,56`). On the **budgets** page each expense category gets a monthly limit with live
-progress, and limits can be changed inline.
+progress, and limits can be changed inline. **Import** reads a bank CSV in the browser
+(falling back to Windows-1252 for older bank exports) and shows a preview with duplicates and
+suggested categories before anything is saved.
 
 | Sign-in                             | Dashboard                            | Budgets                          |
 | ----------------------------------- | ------------------------------------ | -------------------------------- |
 | ![Sign-in page](docs/web-login.png) | ![Dashboard](docs/web-dashboard.png) | ![Budgets](docs/web-budgets.png) |
+
+![Statement import preview](docs/web-import.png)
 
 ## Mobile app
 

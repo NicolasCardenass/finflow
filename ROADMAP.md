@@ -16,7 +16,7 @@
 - [x] Web: transactions and budgets pages
 - [x] Mobile (Expo): scaffold and sign-in
 - [x] Mobile: transaction list and creation
-- [ ] CSV bank statement import
+- [x] CSV bank statement import
 - [ ] docker-compose (API + PostgreSQL)
 - [ ] CI
 - [ ] Final README
