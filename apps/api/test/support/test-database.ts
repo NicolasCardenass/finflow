@@ -24,6 +24,17 @@ export async function createTestDatabase(prefix: string): Promise<TestDatabase> 
   return {
     url: url.toString(),
     drop: async () => {
+      // pg's pool.end() can resolve while a connection is still closing. Give
+      // connections a moment to go away so FORCE doesn't kill one mid-close
+      // (which surfaces as an unhandled "terminating connection" error).
+      for (let attempt = 0; attempt < 20; attempt++) {
+        const { rows } = await admin.query<{ open: number }>(
+          "SELECT count(*)::int AS open FROM pg_stat_activity WHERE datname = $1",
+          [name],
+        );
+        if (rows[0]?.open === 0) break;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
       await admin.query(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);
       await admin.end();
     },

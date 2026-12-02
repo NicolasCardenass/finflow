@@ -6,6 +6,7 @@ import { BudgetsModule } from "./budgets/budgets.module.js";
 import { CategoriesModule } from "./categories/categories.module.js";
 import { validateEnv } from "./config.js";
 import { ReportsModule } from "./reports/reports.module.js";
+import { ImportsModule } from "./imports/imports.module.js";
 import { TransactionsModule } from "./transactions/transactions.module.js";
 import { DatabaseModule } from "./database/database.module.js";
 import { HealthController } from "./health/health.controller.js";
@@ -18,6 +19,7 @@ import { HealthController } from "./health/health.controller.js";
     AccountsModule,
     CategoriesModule,
     TransactionsModule,
+    ImportsModule,
     BudgetsModule,
     ReportsModule,
   ],

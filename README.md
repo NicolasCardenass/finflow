@@ -159,6 +159,23 @@ Each budget reports `spentCents`, `remainingCents`, `usage` (e.g. `0.85`) and a 
 All aggregation happens in PostgreSQL (`SUM ... FILTER`, `GROUP BY`), so reports stay fast as data
 grows and never load individual transactions into the API.
 
+#### Statement import
+
+| Method | Path                     | Description                                                      |
+| ------ | ------------------------ | ---------------------------------------------------------------- |
+| `POST` | `/api/imports/statement` | Preview (`dryRun: true`, default) or import a bank CSV statement |
+
+The importer reads CSV exports from most banks: `;` or `,` delimiters, Portuguese or English
+headers, `DD/MM/YYYY` or ISO dates and amounts such as `-1.234,56` or `10,00 D`. A two-step flow
+keeps imports safe:
+
+1. **Preview:** each row comes back flagged as a duplicate when the account already has a
+   transaction with the same date, kind, amount and description, and with a category guessed
+   from the latest transaction with the same description. Bad lines are listed with their line
+   numbers.
+2. **Import:** the same request with `dryRun: false` saves the rows that aren't duplicates, so
+   importing the same file twice does nothing.
+
 ### Data model
 
 ```mermaid
