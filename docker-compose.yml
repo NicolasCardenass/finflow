@@ -1,0 +1,55 @@
+# Full stack: PostgreSQL, API and web app.
+#   cp .env.example .env          # then set JWT_SECRET
+#   docker compose up --build
+#   docker compose exec api node dist/database/cli.js seed   # optional demo data
+# Web: http://localhost:3000 · API docs: http://localhost:3333/api/docs
+
+name: finflow
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: finflow
+      POSTGRES_PASSWORD: finflow
+      POSTGRES_DB: finflow
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finflow -d finflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: postgres://finflow:finflow@db:5432/finflow
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 characters)}
+      CORS_ORIGINS: http://localhost:3000,http://localhost:8081
+    ports:
+      - "3333:3333"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      # The web app calls the API from its server, over the compose network.
+      FINFLOW_API_URL: http://api:3333/api
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:

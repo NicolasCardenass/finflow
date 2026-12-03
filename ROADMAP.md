@@ -17,6 +17,6 @@
 - [x] Mobile (Expo): scaffold and sign-in
 - [x] Mobile: transaction list and creation
 - [x] CSV bank statement import
-- [ ] docker-compose (API + PostgreSQL)
+- [x] docker-compose (API, web and PostgreSQL)
 - [ ] CI
 - [ ] Final README

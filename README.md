@@ -32,6 +32,33 @@ Money is always stored as **integer cents** to avoid floating-point rounding err
 
 ## Getting started
 
+### With Docker
+
+The quickest way to run everything is Docker Compose, which starts PostgreSQL, the API and the web
+app. Migrations run automatically when the API starts.
+
+```bash
+cp .env.example .env   # set JWT_SECRET (e.g. openssl rand -base64 48)
+docker compose up --build
+docker compose exec api node dist/database/cli.js seed   # optional: demo user and data
+```
+
+Then open http://localhost:3000 (web) or http://localhost:3333/api/docs (API docs).
+
+Both images are multi-stage builds that install only the workspace packages they need. They run as
+a non-root user and have health checks, and Compose waits for each service to be healthy before
+starting the next one.
+
+```mermaid
+flowchart LR
+    browser([Browser]) -->|:3000| web[web<br/>Next.js]
+    phone([Expo app]) -->|:3333| api
+    web -->|http://api:3333| api[api<br/>NestJS]
+    api --> db[(db<br/>PostgreSQL 16)]
+```
+
+### Local development
+
 Requirements: Node.js 22+ and pnpm 10+.
 
 ```bash
@@ -41,7 +68,7 @@ pnpm lint        # lint every package
 pnpm typecheck   # type-check every package
 ```
 
-### API
+#### API
 
 Requires a PostgreSQL database (set `DATABASE_URL` in `apps/api/.env`).
 
