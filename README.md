@@ -1,5 +1,7 @@
 # FinFlow
 
+[![CI](https://github.com/NicolasCardenass/finflow/actions/workflows/ci.yml/badge.svg)](https://github.com/NicolasCardenass/finflow/actions/workflows/ci.yml)
+
 > 🇧🇷 Resumo em português no [final deste arquivo](#resumo-em-português).
 
 **Personal finance manager.** Track accounts, income and expenses, set monthly budgets per category
@@ -96,6 +98,15 @@ TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres pnpm --filter @fin
   reports and isolation between users.
 - **Coverage** (`pnpm --filter @finflow/api test:coverage`): v8 coverage of the unit and end-to-end suites together,
   enforced at 90% of statements, functions and lines and 80% of branches.
+
+**Continuous integration** (`.github/workflows/ci.yml`) runs on every push and pull request:
+
+| Job                               | What it checks                                                                      |
+| --------------------------------- | ----------------------------------------------------------------------------------- |
+| Lint, types and unit tests        | Prettier, ESLint, TypeScript and the unit tests of every package                    |
+| API end-to-end tests and coverage | Unit + e2e suites against a PostgreSQL service container, with coverage thresholds  |
+| Build apps                        | Production builds of the API and web app, and a web export of the mobile app        |
+| Docker stack smoke test           | Builds both images, starts the Compose stack, seeds it and signs in through the API |
 
 ### API documentation
 

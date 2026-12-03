@@ -18,5 +18,5 @@
 - [x] Mobile: transaction list and creation
 - [x] CSV bank statement import
 - [x] docker-compose (API, web and PostgreSQL)
-- [ ] CI
+- [x] CI
 - [ ] Final README
