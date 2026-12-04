@@ -4,13 +4,45 @@
 
 > 🇧🇷 Resumo em português no [final deste arquivo](#resumo-em-português).
 
-**Personal finance manager.** Track accounts, income and expenses, set monthly budgets per category
-and see where your money goes — from a REST API, a web dashboard and a mobile app that share the
-same validation rules.
+**Personal finance manager.** Track accounts, income and expenses, set monthly budgets per category,
+import bank statements and see where your money goes — from a REST API, a web dashboard and a
+mobile app that share the same validation rules.
 
-> 🚧 Work in progress — see the [roadmap](./ROADMAP.md).
+![FinFlow dashboard](docs/web-dashboard.png)
 
-## Planned architecture
+## Highlights
+
+- **One set of rules everywhere:** zod schemas in `packages/shared` validate requests in the API,
+  forms in the web app and screens in the mobile app, and generate the OpenAPI document.
+- **Secure sessions:** short-lived JWT access tokens with rotating refresh tokens. Reusing a refresh
+  token signs the user out of every session. The web app keeps tokens in `httpOnly` cookies and the
+  mobile app in the device's secure storage.
+- **Reports in SQL:** monthly summaries, trends and spending by category are computed by
+  PostgreSQL aggregations, not by loading transactions into memory.
+- **Safe statement import:** CSV preview with duplicate detection and category suggestions;
+  importing the same file twice does nothing.
+- **Tested and shipped:** unit + end-to-end tests with 95% coverage, a CI pipeline with a Docker
+  smoke test, and a one-command `docker compose up`.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph clients [Clients]
+        web[Web<br/>Next.js 16 · Server Actions]
+        mobile[Mobile<br/>Expo · React Native]
+    end
+    shared[[packages/shared<br/>zod schemas · money helpers]]
+    api[API<br/>NestJS 12 · Drizzle ORM]
+    db[(PostgreSQL 16)]
+
+    web -- "REST + JWT (server side)" --> api
+    mobile -- "REST + JWT" --> api
+    api --> db
+    shared -. imported by .-> web
+    shared -. imported by .-> mobile
+    shared -. imported by .-> api
+```
 
 ```text
 finflow/
@@ -22,13 +54,13 @@ finflow/
     └── shared/    # Zod schemas and helpers shared by every app
 ```
 
-| Part    | Technologies                                          |
-| ------- | ----------------------------------------------------- |
-| API     | Node.js, NestJS, Drizzle ORM, PostgreSQL, JWT         |
-| Web     | Next.js, React, TypeScript, Tailwind CSS              |
-| Mobile  | Expo, React Native, TypeScript                        |
-| Shared  | Zod validation schemas, money helpers                 |
-| Tooling | pnpm workspaces, TypeScript, ESLint, Prettier, Vitest |
+| Part    | Technologies                                                                              |
+| ------- | ----------------------------------------------------------------------------------------- |
+| API     | Node.js, NestJS, Drizzle ORM, PostgreSQL, JWT, OpenAPI                                    |
+| Web     | Next.js (App Router, Server Actions), React, Tailwind CSS, Recharts                       |
+| Mobile  | Expo, Expo Router, React Native, Secure Store                                             |
+| Shared  | Zod validation schemas, money helpers                                                     |
+| Tooling | pnpm workspaces, TypeScript, ESLint, Prettier, Vitest, Playwright, Docker, GitHub Actions |
 
 Money is always stored as **integer cents** to avoid floating-point rounding errors.
 
@@ -323,8 +355,18 @@ the form is saved.
 
 ## Resumo em português
 
-**FinFlow** é um gerenciador de finanças pessoais: contas, receitas e despesas, orçamentos mensais
-por categoria e relatórios de gastos. O projeto é um monorepo com uma API REST (NestJS + Drizzle +
-PostgreSQL), um painel web (Next.js) e um aplicativo mobile (Expo), que compartilham as mesmas regras
-de validação. Valores monetários são sempre guardados em centavos inteiros. Está em
-desenvolvimento; o progresso está no [roadmap](./ROADMAP.md).
+**FinFlow** é um gerenciador de finanças pessoais completo: contas, receitas e despesas, orçamentos
+mensais por categoria, relatórios de gastos e importação de extratos bancários em CSV.
+
+- **Monorepo** com API REST (NestJS 12 + Drizzle ORM + PostgreSQL), painel web (Next.js 16) e
+  aplicativo mobile (Expo), que compartilham os mesmos schemas de validação (zod).
+- **Autenticação** com JWT de curta duração e refresh tokens rotativos; o web guarda os tokens em
+  cookies `httpOnly` e o app no armazenamento seguro do celular.
+- **Relatórios** calculados com agregações SQL e **valores em centavos inteiros**, sem erros de
+  arredondamento.
+- **Importação de extrato** com prévia, detecção de duplicadas e sugestão de categorias.
+- **Qualidade:** testes unitários e de ponta a ponta com ~95% de cobertura, CI no GitHub Actions e
+  `docker compose up` para subir tudo com um comando.
+
+Para rodar: `cp .env.example .env`, defina `JWT_SECRET` e execute `docker compose up --build`
+(detalhes em [Getting started](#getting-started)).

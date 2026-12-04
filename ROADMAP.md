@@ -19,4 +19,4 @@
 - [x] CSV bank statement import
 - [x] docker-compose (API, web and PostgreSQL)
 - [x] CI
-- [ ] Final README
+- [x] Final README
