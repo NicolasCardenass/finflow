@@ -6,8 +6,11 @@ export const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL;
 
 export type TestDatabase = { url: string; drop: () => Promise<void> };
 
-/** Create an empty, fully migrated database for one test file. */
-export async function createTestDatabase(prefix: string): Promise<TestDatabase> {
+/** Create an empty database for one test file, fully migrated unless `migrated` is false. */
+export async function createTestDatabase(
+  prefix: string,
+  { migrated = true } = {},
+): Promise<TestDatabase> {
   if (!TEST_DATABASE_URL) throw new Error("TEST_DATABASE_URL is not set");
   const name = `finflow_${prefix}_${process.pid}_${Date.now()}`;
 
@@ -17,9 +20,11 @@ export async function createTestDatabase(prefix: string): Promise<TestDatabase> 
 
   const url = new URL(TEST_DATABASE_URL);
   url.pathname = `/${name}`;
-  const pool = createPool(url.toString());
-  await runMigrations(createDatabase(pool));
-  await pool.end();
+  if (migrated) {
+    const pool = createPool(url.toString());
+    await runMigrations(createDatabase(pool));
+    await pool.end();
+  }
 
   return {
     url: url.toString(),

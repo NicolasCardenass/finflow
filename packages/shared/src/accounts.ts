@@ -34,6 +34,12 @@ export const updateAccountSchema = z
 export type CreateAccountInput = z.infer<typeof createAccountSchema>;
 export type UpdateAccountInput = z.infer<typeof updateAccountSchema>;
 
+/** Account created for every new user, so transactions can be recorded right away. */
+export const DEFAULT_ACCOUNT = {
+  name: "Checking account",
+  type: "checking",
+} as const satisfies z.input<typeof createAccountSchema>;
+
 export type AccountDto = {
   id: string;
   name: string;

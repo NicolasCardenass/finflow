@@ -11,6 +11,7 @@ import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import bcrypt from "bcryptjs";
 import { and, eq, isNull, sql } from "drizzle-orm";
+import { AccountsService } from "../accounts/accounts.service.js";
 import { CategoriesService } from "../categories/categories.service.js";
 import type { Env } from "../config.js";
 import type { Database } from "../database/client.js";
@@ -41,6 +42,7 @@ export class AuthService {
     private readonly jwt: JwtService,
     private readonly config: ConfigService<Env, true>,
     private readonly categories: CategoriesService,
+    private readonly accounts: AccountsService,
   ) {}
 
   async register(input: RegisterInput): Promise<AuthResponse> {
@@ -51,7 +53,10 @@ export class AuthService {
         .values({ email: input.email, name: input.name, passwordHash })
         .onConflictDoNothing()
         .returning();
-      if (created) await this.categories.createDefaults(created.id, tx);
+      if (created) {
+        await this.categories.createDefaults(created.id, tx);
+        await this.accounts.createDefault(created.id, tx);
+      }
       return created;
     });
     if (!user) {

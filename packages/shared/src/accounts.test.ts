@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createAccountSchema, updateAccountSchema } from "./accounts.js";
+import { createAccountSchema, DEFAULT_ACCOUNT, updateAccountSchema } from "./accounts.js";
 
 describe("createAccountSchema", () => {
   it("applies defaults and normalizes the currency", () => {
@@ -16,6 +16,10 @@ describe("createAccountSchema", () => {
       createAccountSchema.safeParse({ name: "A", type: "cash", initialBalanceCents: 10.5 }).success,
     ).toBe(false);
     expect(createAccountSchema.safeParse({ name: "A", type: "crypto" }).success).toBe(false);
+  });
+
+  it("ships a valid default account", () => {
+    expect(createAccountSchema.safeParse(DEFAULT_ACCOUNT).success).toBe(true);
   });
 });
 

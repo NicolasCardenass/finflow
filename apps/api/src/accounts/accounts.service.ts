@@ -1,4 +1,9 @@
-import type { AccountDto, CreateAccountInput, UpdateAccountInput } from "@finflow/shared";
+import {
+  DEFAULT_ACCOUNT,
+  type AccountDto,
+  type CreateAccountInput,
+  type UpdateAccountInput,
+} from "@finflow/shared";
 import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { isUniqueViolation } from "../common/db-errors.js";
@@ -86,6 +91,11 @@ export class AccountsService {
       );
     }
     await this.db.delete(accounts).where(and(eq(accounts.userId, userId), eq(accounts.id, id)));
+  }
+
+  /** Give a new user an account, since every transaction needs one. */
+  async createDefault(userId: string, db: Pick<Database, "insert"> = this.db): Promise<void> {
+    await db.insert(accounts).values({ ...DEFAULT_ACCOUNT, userId });
   }
 
   private selectWithBalance() {

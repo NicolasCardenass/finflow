@@ -1,3 +1,4 @@
+import { DEFAULT_ACCOUNT } from "@finflow/shared";
 import type { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import pg from "pg";
@@ -120,7 +121,8 @@ describe.skipIf(!TEST_DATABASE_URL)("Accounts (e2e)", () => {
       .expect(404);
     await auth(http().delete(`/api/accounts/${account.id}`), other.accessToken).expect(404);
     const list = await auth(http().get("/api/accounts"), other.accessToken).expect(200);
-    expect(list.body).toEqual([]);
+    // Only the other user's own default account.
+    expect(list.body.map((a: { name: string }) => a.name)).toEqual([DEFAULT_ACCOUNT.name]);
   });
 
   it("validates ids", async () => {
