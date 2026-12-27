@@ -8,21 +8,26 @@
 import bank statements and see where your money goes — from a REST API, a web dashboard and a
 mobile app that share the same validation rules.
 
+The web app covers transactions, budgets, reports and statement import; the mobile app covers
+transactions and the month's totals. Creating or editing accounts and categories is only available
+through the API for now.
+
 ![FinFlow dashboard](docs/web-dashboard.png)
 
 ## Highlights
 
 - **One set of rules everywhere:** zod schemas in `packages/shared` validate requests in the API,
-  forms in the web app and screens in the mobile app, and generate the OpenAPI document.
+  forms in the web app and screens in the mobile app, and generate the request schemas of the
+  OpenAPI document.
 - **Secure sessions:** short-lived JWT access tokens with rotating refresh tokens. Reusing a refresh
-  token signs the user out of every session. The web app keeps tokens in `httpOnly` cookies and the
+  token revokes every session of the user. The web app keeps tokens in `httpOnly` cookies and the
   mobile app in the device's secure storage.
 - **Reports in SQL:** monthly summaries, trends and spending by category are computed by
   PostgreSQL aggregations, not by loading transactions into memory.
 - **Safe statement import:** CSV preview with duplicate detection and category suggestions;
-  importing the same file twice does nothing.
-- **Tested and shipped:** unit + end-to-end tests with 95% coverage, a CI pipeline with a Docker
-  smoke test, and a one-command `docker compose up`.
+  importing the same file twice saves nothing new.
+- **Tested and shipped:** unit + end-to-end tests covering 95% of the API's statements, a
+  CI pipeline with a Docker smoke test, and a one-command `docker compose up`.
 
 ## Architecture
 
@@ -54,13 +59,13 @@ finflow/
     └── shared/    # Zod schemas and helpers shared by every app
 ```
 
-| Part    | Technologies                                                                              |
-| ------- | ----------------------------------------------------------------------------------------- |
-| API     | Node.js, NestJS, Drizzle ORM, PostgreSQL, JWT, OpenAPI                                    |
-| Web     | Next.js (App Router, Server Actions), React, Tailwind CSS, Recharts                       |
-| Mobile  | Expo, Expo Router, React Native, Secure Store                                             |
-| Shared  | Zod validation schemas, money helpers                                                     |
-| Tooling | pnpm workspaces, TypeScript, ESLint, Prettier, Vitest, Playwright, Docker, GitHub Actions |
+| Part    | Technologies                                                                  |
+| ------- | ----------------------------------------------------------------------------- |
+| API     | Node.js, NestJS, Drizzle ORM, PostgreSQL, JWT, OpenAPI                        |
+| Web     | Next.js (App Router, Server Actions), React, Tailwind CSS, Recharts           |
+| Mobile  | Expo, Expo Router, React Native, Secure Store                                 |
+| Shared  | Zod validation schemas, money helpers                                         |
+| Tooling | pnpm workspaces, TypeScript, ESLint, Prettier, Vitest, Docker, GitHub Actions |
 
 Money is always stored as **integer cents** to avoid floating-point rounding errors.
 
@@ -97,6 +102,7 @@ Requirements: Node.js 22+ and pnpm 10+.
 
 ```bash
 pnpm install
+pnpm --filter @finflow/shared build   # the apps import the compiled package
 pnpm test        # run every package's tests
 pnpm lint        # lint every package
 pnpm typecheck   # type-check every package
@@ -131,7 +137,8 @@ TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres pnpm --filter @fin
 - **Coverage** (`pnpm --filter @finflow/api test:coverage`): v8 coverage of the unit and end-to-end suites together,
   enforced at 90% of statements, functions and lines and 80% of branches.
 
-**Continuous integration** (`.github/workflows/ci.yml`) runs on every push and pull request:
+**Continuous integration** (`.github/workflows/ci.yml`) runs on pushes to `main` and on pull requests
+targeting it:
 
 | Job                               | What it checks                                                                      |
 | --------------------------------- | ----------------------------------------------------------------------------------- |
@@ -143,9 +150,10 @@ TEST_DATABASE_URL=postgres://postgres@localhost:5432/postgres pnpm --filter @fin
 ### API documentation
 
 With the API running, interactive Swagger UI is available at <http://localhost:3333/api/docs>
-and the OpenAPI 3.1 document at <http://localhost:3333/api/docs-json>. Request bodies and query
-parameters are generated from the same Zod schemas that validate requests, so the docs can't
-drift from the actual validation rules.
+and the OpenAPI 3.1 document at <http://localhost:3333/api/docs-json>. Request bodies and
+almost all query parameters are generated from the same Zod schemas that validate requests, so they
+can't drift from the actual validation rules (`kind` on categories and `includeArchived` on
+accounts are documented by hand).
 
 ![Swagger UI of the FinFlow API](./docs/swagger.png)
 
@@ -161,21 +169,23 @@ drift from the actual validation rules.
 
 Access tokens are short-lived JWTs (15 minutes by default). Refresh tokens are random opaque
 values stored only as SHA-256 hashes; each can be used once, and replaying a used one revokes
-all of the user's sessions. Passwords are hashed with bcrypt. Every route requires an access
-token unless it is explicitly marked as public.
+all of the user's refresh tokens, so every session ends when its current access token expires.
+Passwords are hashed with bcrypt. Every route requires an access token unless it is explicitly
+marked as public.
 
 ### Accounts
 
-| Method   | Path                | Description                                                           |
-| -------- | ------------------- | --------------------------------------------------------------------- |
-| `GET`    | `/api/accounts`     | List accounts with their current balance (`?includeArchived=true`)    |
-| `POST`   | `/api/accounts`     | Create an account (`name`, `type`, `currency`, `initialBalanceCents`) |
-| `GET`    | `/api/accounts/:id` | Get one account                                                       |
-| `PATCH`  | `/api/accounts/:id` | Rename, change type or initial balance, archive/unarchive             |
-| `DELETE` | `/api/accounts/:id` | Delete an account without transactions (others are archived)          |
+| Method   | Path                | Description                                                                        |
+| -------- | ------------------- | ---------------------------------------------------------------------------------- |
+| `GET`    | `/api/accounts`     | List accounts with their current balance (`?includeArchived=true`)                 |
+| `POST`   | `/api/accounts`     | Create an account (`name`, `type`, `currency`, `initialBalanceCents`)              |
+| `GET`    | `/api/accounts/:id` | Get one account                                                                    |
+| `PATCH`  | `/api/accounts/:id` | Rename, change type or initial balance, archive/unarchive                          |
+| `DELETE` | `/api/accounts/:id` | Delete an account without transactions (others answer `409`; archive them instead) |
 
 Balances are computed in the database from the initial balance and the account's transactions.
 Every query is scoped to the authenticated user; other users' resources answer `404`.
+New users start with one account, "Checking account" (checking, BRL).
 
 ### Categories
 
@@ -226,8 +236,8 @@ Each budget reports `spentCents`, `remainingCents`, `usage` (e.g. `0.85`) and a 
 | `GET`  | `/api/reports/spending-by-category?from=&to=`       | Expenses per category with share of the total, largest first |
 | `GET`  | `/api/reports/monthly-trend?months=6&until=YYYY-MM` | Income, expenses and net per month, without gaps             |
 
-All aggregation happens in PostgreSQL (`SUM ... FILTER`, `GROUP BY`), so reports stay fast as data
-grows and never load individual transactions into the API.
+All aggregation happens in PostgreSQL (`SUM ... FILTER`, `GROUP BY`), so reports never load individual
+transactions into the API.
 
 #### Statement import
 
@@ -240,11 +250,11 @@ headers, `DD/MM/YYYY` or ISO dates and amounts such as `-1.234,56` or `10,00 D`.
 keeps imports safe:
 
 1. **Preview:** each row comes back flagged as a duplicate when the account already has a
-   transaction with the same date, kind, amount and description, and with a category guessed
-   from the latest transaction with the same description. Bad lines are listed with their line
-   numbers.
+   transaction with the same date, kind, amount and description, or when the file repeats an
+   earlier line, and with a category guessed from the latest transaction with the same
+   description. Bad lines are listed with their line numbers.
 2. **Import:** the same request with `dryRun: false` saves the rows that aren't duplicates, so
-   importing the same file twice does nothing.
+   importing the same file twice saves nothing new.
 
 ### Data model
 
@@ -300,7 +310,7 @@ pnpm --filter @finflow/web dev                  # http://localhost:3000
 The **dashboard** shows the selected month at a glance: income, expenses, net and savings rate
 compared with the previous month, a six-month income vs expenses chart, spending by category,
 budget progress and the latest transactions. Its five API calls run in parallel on the server, so
-the page arrives fully rendered.
+the page arrives with its data; only the two charts are drawn in the browser.
 
 The **transactions** page filters, sorts and paginates through URL parameters, and transactions
 are created, edited and deleted with Server Actions. Amounts can be typed the Brazilian way
@@ -355,8 +365,9 @@ the form is saved.
 
 ## Resumo em português
 
-**FinFlow** é um gerenciador de finanças pessoais completo: contas, receitas e despesas, orçamentos
-mensais por categoria, relatórios de gastos e importação de extratos bancários em CSV.
+**FinFlow** é um gerenciador de finanças pessoais: contas, receitas e despesas, orçamentos mensais
+por categoria, relatórios de gastos e importação de extratos bancários em CSV.
+Por enquanto, criar ou editar contas e categorias só é possível pela API.
 
 - **Monorepo** com API REST (NestJS 12 + Drizzle ORM + PostgreSQL), painel web (Next.js 16) e
   aplicativo mobile (Expo), que compartilham os mesmos schemas de validação (zod).
@@ -365,8 +376,8 @@ mensais por categoria, relatórios de gastos e importação de extratos bancári
 - **Relatórios** calculados com agregações SQL e **valores em centavos inteiros**, sem erros de
   arredondamento.
 - **Importação de extrato** com prévia, detecção de duplicadas e sugestão de categorias.
-- **Qualidade:** testes unitários e de ponta a ponta com ~95% de cobertura, CI no GitHub Actions e
-  `docker compose up` para subir tudo com um comando.
+- **Qualidade:** testes unitários e de ponta a ponta com ~95% de cobertura da API, CI no
+  GitHub Actions e `docker compose up` para subir tudo com um comando.
 
 Para rodar: `cp .env.example .env`, defina `JWT_SECRET` e execute `docker compose up --build`
 (detalhes em [Getting started](#getting-started)).
