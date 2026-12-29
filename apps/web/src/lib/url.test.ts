@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pageWindow, toQueryString } from "./url";
+import { pageWindow, safePath, toQueryString } from "./url";
 
 describe("toQueryString", () => {
   it("skips empty values and encodes the rest", () => {
@@ -25,5 +25,28 @@ describe("pageWindow", () => {
 
   it("handles an empty result", () => {
     expect(pageWindow(1, 0)).toEqual([]);
+  });
+});
+
+describe("safePath", () => {
+  it("keeps paths of this site with their query", () => {
+    expect(safePath("/transactions?kind=income&page=2")).toBe("/transactions?kind=income&page=2");
+    expect(safePath("/budgets?next=https://evil.test")).toBe("/budgets?next=https://evil.test");
+  });
+
+  it.each([
+    "https://evil.test/",
+    "//evil.test",
+    "/\\evil.test",
+    "/\t/evil.test",
+    "/.//evil.test",
+    "/a/..//evil.test",
+    "//",
+    "javascript:alert(1)",
+    "dashboard",
+    "",
+    null,
+  ])("replaces %j with the fallback", (value) => {
+    expect(safePath(value)).toBe("/dashboard");
   });
 });

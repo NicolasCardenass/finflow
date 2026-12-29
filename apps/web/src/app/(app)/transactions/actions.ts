@@ -1,8 +1,8 @@
 "use server";
 
 import { createTransactionSchema, parseMoneyInput, type TransactionDto } from "@finflow/shared";
-import { redirect } from "next/navigation";
-import { api, ApiError, type FieldErrors } from "@/lib/api";
+import { redirect, unstable_rethrow } from "next/navigation";
+import { ApiError, mutate, type FieldErrors } from "@/lib/api";
 import { formFields, zodFieldErrors } from "@/lib/forms";
 
 export type TransactionFormState = {
@@ -38,14 +38,13 @@ export async function saveTransaction(
   });
   if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error, RENAME), values };
 
-  const returnTo = id ? `/transactions/${id}/edit` : "/transactions/new";
   try {
-    await api<TransactionDto>(
-      id ? `/transactions/${id}` : "/transactions",
-      { method: id ? "PATCH" : "POST", body: JSON.stringify(parsed.data) },
-      returnTo,
-    );
+    await mutate<TransactionDto>(id ? `/transactions/${id}` : "/transactions", {
+      method: id ? "PATCH" : "POST",
+      body: JSON.stringify(parsed.data),
+    });
   } catch (error) {
+    unstable_rethrow(error); // the redirect to sign-in
     if (error instanceof ApiError && error.status < 500) {
       return { error: error.message, fieldErrors: renameKeys(error.fieldErrors), values };
     }
@@ -55,7 +54,7 @@ export async function saveTransaction(
 }
 
 export async function deleteTransaction(id: string): Promise<void> {
-  await api(`/transactions/${id}`, { method: "DELETE" }, `/transactions/${id}/edit`);
+  await mutate(`/transactions/${id}`, { method: "DELETE" });
   redirect("/transactions");
 }
 

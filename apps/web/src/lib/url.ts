@@ -24,3 +24,19 @@ export function pageWindow(page: number, totalPages: number, radius = 1): (numbe
   }
   return pages;
 }
+
+/** Request header with the page being visited, set by the proxy for Server Components. */
+export const PAGE_HEADER = "x-finflow-page";
+
+/**
+ * A return target that is certain to stay on this site: a path, never another
+ * origin. Resolving the value first catches forms that browsers read as an
+ * external URL, such as "//evil.test", "/\\evil.test" or "/.//evil.test".
+ */
+export function safePath(value: string | null | undefined, fallback = "/dashboard"): string {
+  const site = "http://site.invalid";
+  if (!value?.startsWith("/") || !URL.canParse(value, site)) return fallback;
+  const url = new URL(value, site);
+  if (url.origin !== site || url.pathname.startsWith("//")) return fallback;
+  return url.pathname + url.search;
+}

@@ -2,10 +2,14 @@ import type { AuthTokens } from "@finflow/shared";
 import { NextResponse, type NextRequest } from "next/server";
 import { publicApi } from "@/lib/api";
 import { clearSession, readSession, saveSession } from "@/lib/session";
+import { safePath } from "@/lib/url";
 
-/** Only same-site paths are allowed as return targets (no open redirects). */
-function safePath(value: string | null): string {
-  return value && value.startsWith("/") && !value.startsWith("//") ? value : "/dashboard";
+/**
+ * Redirect with a relative Location. `request.url` has the address the server
+ * listens on (0.0.0.0 in Docker), where the browser has no session cookies.
+ */
+function redirectTo(path: string): NextResponse {
+  return new NextResponse(null, { status: 307, headers: { Location: path } });
 }
 
 /**
@@ -24,11 +28,11 @@ export async function GET(request: NextRequest) {
         body: JSON.stringify({ refreshToken }),
       });
       await saveSession(tokens);
-      return NextResponse.redirect(new URL(next, request.url));
+      return redirectTo(next);
     } catch {
       // Expired, revoked or reused: fall through to a fresh sign-in.
     }
   }
   await clearSession();
-  return NextResponse.redirect(new URL("/login", request.url));
+  return redirectTo("/login");
 }

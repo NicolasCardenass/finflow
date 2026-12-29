@@ -1,3 +1,4 @@
+import { ConfigModule } from "@nestjs/config";
 import { z } from "zod";
 
 /** Environment variables, validated once at startup (the app refuses to boot if invalid). */
@@ -36,4 +37,15 @@ export function validateEnv(config: Record<string, unknown>): Env {
     throw new Error("Invalid environment variables:\n✖ JWT_SECRET is required in production");
   }
   return { ...env, JWT_SECRET: JWT_SECRET ?? DEV_JWT_SECRET };
+}
+
+/**
+ * Read the configuration outside the Nest application (e.g. in scripts). It uses
+ * the same loader as the API: the `.env` file of the working directory, with
+ * variables already set in the environment taking precedence.
+ */
+export async function loadEnv(envFilePath?: string): Promise<Env> {
+  let env: Env | undefined;
+  await ConfigModule.forRoot({ envFilePath, validate: (config) => (env = validateEnv(config)) });
+  return env!;
 }

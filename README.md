@@ -77,7 +77,8 @@ The quickest way to run everything is Docker Compose, which starts PostgreSQL, t
 app. Migrations run automatically when the API starts.
 
 ```bash
-cp .env.example .env   # set JWT_SECRET (e.g. openssl rand -base64 48)
+# create .env with a random JWT_SECRET
+sed "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -base64 48)|" .env.example > .env
 docker compose up --build
 docker compose exec api node dist/database/cli.js seed   # optional: demo user and data
 ```
@@ -110,10 +111,22 @@ pnpm typecheck   # type-check every package
 
 #### API
 
-Requires a PostgreSQL database (set `DATABASE_URL` in `apps/api/.env`).
+Requires a PostgreSQL database. The example configuration expects a local one, with `finflow` as
+user, password and database name:
 
 ```bash
-cp apps/api/.env.example apps/api/.env
+psql -h localhost -U postgres \
+  -c "CREATE ROLE finflow LOGIN PASSWORD 'finflow'" \
+  -c "CREATE DATABASE finflow OWNER finflow"
+```
+
+To use another database, change `DATABASE_URL` in `apps/api/.env` after creating the file below. The
+API and the `db:migrate` and `db:seed` commands all read it, and none of them starts with an empty
+`JWT_SECRET`, so the first command fills in a random one:
+
+```bash
+sed "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -base64 48)|" \
+  apps/api/.env.example > apps/api/.env
 pnpm --filter @finflow/api build
 pnpm --filter @finflow/api db:seed   # apply migrations and create the demo user
 pnpm --filter @finflow/api dev       # http://localhost:3333/api/health
@@ -282,9 +295,12 @@ the server only, as a small backend-for-frontend:
   (`@finflow/shared`), so field errors match on both sides.
 - **Tokens never reach the browser's JavaScript.** The access and refresh tokens are stored in
   `httpOnly`, `SameSite=Lax` cookies (`Secure` in production).
-- **Silent refresh:** when the access token is missing or rejected, the page redirects to
-  `/api/session/refresh`, which rotates the token pair and sends the user back where they were.
-- **Route protection** lives in `src/proxy.ts`: signed-out users are sent to `/login` and
+- **Silent refresh:** when the access token has expired, `src/proxy.ts` redirects to
+  `/api/session/refresh`, which rotates the token pair and sends the user back to the page they asked
+  for. A page load does the same if the API rejects the token. Only paths of the site itself are
+  accepted as return targets. Server Actions renew the session themselves and repeat the request, so
+  a form can still be saved after the token has expired.
+- **Route protection** lives in the same file: signed-out users are sent to `/login` and
   signed-in users skip the auth pages.
 
 ```mermaid
@@ -379,5 +395,6 @@ Por enquanto, criar ou editar contas e categorias só é possível pela API.
 - **Qualidade:** testes unitários e de ponta a ponta com ~95% de cobertura da API, CI no
   GitHub Actions e `docker compose up` para subir tudo com um comando.
 
-Para rodar: `cp .env.example .env`, defina `JWT_SECRET` e execute `docker compose up --build`
+Para rodar: copie `.env.example` para `.env`, defina `JWT_SECRET` (por exemplo, com
+`openssl rand -base64 48`) e execute `docker compose up --build`
 (detalhes em [Getting started](#getting-started)).

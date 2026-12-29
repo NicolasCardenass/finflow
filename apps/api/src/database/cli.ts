@@ -2,8 +2,9 @@
  * Database commands:
  *   node dist/database/cli.js migrate   apply pending migrations
  *   node dist/database/cli.js seed      migrate, then (re)create the demo user
+ * They read the same configuration as the API, including the .env file.
  */
-import { validateEnv } from "../config.js";
+import { loadEnv } from "../config.js";
 import { createDatabase, createPool, runMigrations } from "./client.js";
 import { DEMO_USER } from "./seed-data.js";
 import { seed } from "./seed.js";
@@ -14,7 +15,7 @@ if (command !== "migrate" && command !== "seed") {
   process.exit(1);
 }
 
-const env = validateEnv(process.env);
+const env = await loadEnv();
 const pool = createPool(env.DATABASE_URL);
 const db = createDatabase(pool);
 

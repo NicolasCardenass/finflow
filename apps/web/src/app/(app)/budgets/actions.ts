@@ -2,7 +2,8 @@
 
 import { createBudgetSchema, parseMoneyInput, updateBudgetSchema } from "@finflow/shared";
 import { revalidatePath } from "next/cache";
-import { api, ApiError, type FieldErrors } from "@/lib/api";
+import { unstable_rethrow } from "next/navigation";
+import { ApiError, mutate, type FieldErrors } from "@/lib/api";
 import { formFields, zodFieldErrors } from "@/lib/forms";
 
 export type BudgetFormState = {
@@ -14,10 +15,11 @@ export type BudgetFormState = {
 
 const RENAME = { limitCents: "limit" };
 
-async function send(path: string, init: RequestInit, month: string): Promise<BudgetFormState> {
+async function send(path: string, init: RequestInit): Promise<BudgetFormState> {
   try {
-    await api(path, init, `/budgets?month=${month}`);
+    await mutate(path, init);
   } catch (error) {
+    unstable_rethrow(error); // the redirect to sign-in
     if (error instanceof ApiError && error.status < 500) {
       return { error: error.message, fieldErrors: error.fieldErrors };
     }
@@ -45,17 +47,12 @@ export async function createBudget(
   const parsed = createBudgetSchema.safeParse({ categoryId: values.categoryId, month, limitCents });
   if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error, RENAME), values };
 
-  const result = await send(
-    "/budgets",
-    { method: "POST", body: JSON.stringify(parsed.data) },
-    month,
-  );
+  const result = await send("/budgets", { method: "POST", body: JSON.stringify(parsed.data) });
   return result.ok ? result : { ...result, values };
 }
 
 export async function updateBudget(
   id: string,
-  month: string,
   _state: BudgetFormState,
   formData: FormData,
 ): Promise<BudgetFormState> {
@@ -66,14 +63,13 @@ export async function updateBudget(
   const parsed = updateBudgetSchema.safeParse({ limitCents });
   if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error, RENAME), values };
 
-  const result = await send(
-    `/budgets/${id}`,
-    { method: "PATCH", body: JSON.stringify(parsed.data) },
-    month,
-  );
+  const result = await send(`/budgets/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(parsed.data),
+  });
   return result.ok ? result : { ...result, values };
 }
 
-export async function deleteBudget(id: string, month: string): Promise<void> {
-  await send(`/budgets/${id}`, { method: "DELETE" }, month);
+export async function deleteBudget(id: string): Promise<void> {
+  await send(`/budgets/${id}`, { method: "DELETE" });
 }

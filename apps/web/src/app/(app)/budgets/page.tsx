@@ -57,12 +57,12 @@ export default async function BudgetsPage({ searchParams }: Props) {
                   <div className="mt-4 flex flex-wrap items-start justify-between gap-2 border-t border-slate-100 pt-3">
                     <EditLimitForm
                       id={budget.id}
-                      action={updateBudget.bind(null, budget.id, month)}
+                      action={updateBudget.bind(null, budget.id)}
                       limit={centsToInput(budget.limitCents)}
                       label={`${budget.category.name} limit (R$)`}
                     />
                     <DeleteButton
-                      action={deleteBudget.bind(null, budget.id, month)}
+                      action={deleteBudget.bind(null, budget.id)}
                       confirmMessage={`Delete the ${budget.category.name} budget for ${formatMonth(month)}?`}
                     />
                   </div>
